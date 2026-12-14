@@ -20,3 +20,7 @@ Chỉ chứa `scripts/`. Skill howls gọi bằng đường dẫn tương đối
 - `tester_config.py` — đọc / kiểm `.howls-tester.json` (`show`, `get`, `check --need web|api`) — tester-run, tester-testcase, tester-evidence
 - `find-skill.sh` — tìm SKILL.md của một skill theo tên qua các gốc skill chuẩn (dự án, claude, codex, agy; `--provider`, `--all`) — pm-evolve (doctor)
 - `splice-marker.mjs` — thay/chèn khối giữa marker `<!-- howl:context -->`, giữ nguyên byte ngoài marker, in diff, `--get` đọc khối — pm-init, pm-case-study (promote)
+- `changelog.mjs` — `init` · `add --type <t> --bullet "…"` · `read-unreleased [--json]` · `cut <X.Y.Z> [--date]` trên CHANGELOG.md của cwd (Keep a Changelog; tạo `[Unreleased]` khi thiếu, cập nhật compare link; `.bak` khi file không sạch trong git) — devops-release, dev-docs
+- `mask-secrets.sh` — lọc stdin → stdout, che Authorization/Bearer/Cookie, khoá kiểu password/token/secret/api_key, user:pass@ trong URL, dạng token đã biết (ghp_, glpat-, AKIA, JWT…), phần tên của email — devops-monitor, devops-deploy, devops-pipeline
+- `append-record.sh <file> <heading>` — nối một mục `## <heading>` (thân từ stdin, đã qua mask-secrets) vào file Markdown, tạo file + thư mục khi thiếu — devops-monitor, devops-deploy
+- `howl-config.mjs` — `get <a.b.c>` · `dump [--json]` đọc `.howl/config.yaml` (YAML tối giản, không dependency; giới hạn ghi trong `--help`); import được: `loadConfig(dir)`, `getKey()` — devops-deploy, devops-monitor
