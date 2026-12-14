@@ -18,3 +18,5 @@ Chỉ chứa `scripts/`. Skill howls gọi bằng đường dẫn tương đối
 - `xlsx_xml.py` — sửa ô / sheet .xlsx qua XML giữ ảnh, `.bak`, chặn file đang mở (stdlib) — tester-run (`ghi_ket_qua.py`), tester-testcase (`ghi_note.py`)
 - `batch_table.py` — đọc bảng bug batch / fix batch `.howl/` (parse_table, collect, frontmatter, batch_checklists) — tester-run, tester-report, pm-bug-sync
 - `tester_config.py` — đọc / kiểm `.howls-tester.json` (`show`, `get`, `check --need web|api`) — tester-run, tester-testcase, tester-evidence
+- `find-skill.sh` — tìm SKILL.md của một skill theo tên qua các gốc skill chuẩn (dự án, claude, codex, agy; `--provider`, `--all`) — pm-evolve (doctor)
+- `splice-marker.mjs` — thay/chèn khối giữa marker `<!-- howl:context -->`, giữ nguyên byte ngoài marker, in diff, `--get` đọc khối — pm-init, pm-case-study (promote)
