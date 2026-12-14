@@ -1,0 +1,71 @@
+# Human-facing documents in HTML
+
+The one rule every howls skill points to when it writes a document meant for people to read.
+
+## When to use HTML
+
+Use HTML for documents a person reads end to end, often a non-technical one:
+
+- BA: SRS (`.howl/ba/srs/<slug>.html`), design (`.howl/ba/design/`), ADR (`.howl/ba/adr/`).
+- Dev: flow docs (`.howl/dev/flows/`), review reports (`.howl/dev/reviews/`).
+- Tester: test reports (`Report_*`). DevOps: release notes (`.howl/devops/releases/`).
+- PM: the run report (`.howl/pm/reports/<slug>.html`, one file per run).
+
+Everything else stays Markdown, because agents and scripts read it line by line: `.howl/dev/project.md`,
+`.howl/ba/DESIGN.md`, append logs (`pipeline.md`, `deploys/`, `incidents/`), plans, ledgers, briefs, worker reports,
+bug and fix batches, debug notes, case studies, and a project's own CHANGELOG/README.
+
+## How to create one
+
+1. `node <lib>/html-doc.mjs new <skill>/templates/<name>.template.html <dest.html> KEY=VALUE… --lang <DOC_LANG> --apply`
+   (`<lib>` = `../howls-lib/scripts`). It wraps the skill's body template in the shared shell
+   (`assets/doc-shell.html`: inline CSS, light/dark, table of contents, Mermaid loader) and never overwrites a file.
+2. Edit the written file in place: fill the sections, drop the hints, add figures.
+
+A body template holds only the body: leading `<meta name="howl:…">` lines, then one `<h1>` (it becomes the
+`<title>`), then the content. `{{KEY}}` placeholders are filled literally, with `& " < >` escaped (values are plain text).
+
+## Structure
+
+- One `<h1>`, then a short summary paragraph in plain language a non-technical reader understands: what this is,
+  the outcome, what to decide or do next.
+- `<h2>` sections (`<h3>` inside when needed); the table of contents is built from them.
+- Tables for lists of facts (requirements, findings, test results, changes). Badges `<span class="badge ok|warn|fail">`
+  for status; callouts `<div class="note">` / `<div class="warn">`.
+- Paths and identifiers in `<code>…</code>` (`git-stale.sh verify-paths` checks them in flow docs).
+
+## Figures
+
+Every figure is a `<figure>` holding one diagram or image plus a `<figcaption>` of 1–2 sentences that says what
+it shows and what to notice. No figure without a caption.
+
+Diagrams are Mermaid, written as `<pre class="mermaid">…</pre>` (escape `<` `>` `&` inside). Offline, the source
+still shows. Keep each diagram to about 15 nodes; split a bigger one.
+
+| Content | Diagram |
+|---|---|
+| User / business flow, task DAG | `flowchart` |
+| Lifecycle of an entity (status, order, ticket) | `stateDiagram-v2` |
+| Request path across components / API call | `sequenceDiagram` |
+| Data model | `erDiagram` |
+| Result counts (Pass / Fail / N/A) | `pie` |
+
+## Screenshots
+
+- Real UI only, never mock-ups passed off as the product. Take them with the Orca browser (`orca-cli` skill) or
+  reuse the tester's evidence.
+- Store them in `<doc-stem>.assets/` next to the document; `src` is relative (`login.assets/otp-form.png`).
+- Meaningful `alt` text that says what the screen shows.
+- Never show secrets, tokens or real personal data; use test accounts or blur first.
+
+## Metadata
+
+Machine-read fields (`status`, `slug`, `verified_sha`…) live in `<meta name="howl:<key>" content="…">` in `<head>`.
+Read and write them only through `html-doc.mjs meta get|set <file> <key> [value]`; the same commands read and
+update the frontmatter of a legacy `.md` file.
+
+## Language and legacy files
+
+- The document language follows the project's `DOC_LANG` (pass it as `--lang`).
+- Legacy `.md` documents from an older run are read as they are. Never convert them mid-run; new documents of
+  a new run are HTML.

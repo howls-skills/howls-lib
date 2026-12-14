@@ -1,26 +1,34 @@
 #!/usr/bin/env bash
-# git-stale.sh — độ cũ của tài liệu con trỏ (.howl/dev/project.md, .howl/dev/flows/*.md) so với git.
+# git-stale.sh — độ cũ của tài liệu con trỏ (.howl/dev/project.md, .howl/dev/flows/*.html|*.md) so với git.
+# verified_sha: .html đọc <meta name="howl:verified_sha" content="…">, .md đọc frontmatter.
 # Luật gốc: dev-codemap references/project-map.md "Staleness rule" và "Merge and verification". Chỉ đọc.
 #   git-stale.sh stale <map> [--max 30]   FRESH | STALE: thiếu file · verified_sha lạ · quá <max> commit · đường dẫn chết
 #   git-stale.sh changed <sha|doc>        file đổi <sha>..HEAD ("M p", "D p", "R cũ -> mới"); cho <doc> thì lấy
 #                                         verified_sha của nó và chỉ giữ file mà doc nhắc tới
-#   git-stale.sh verify-paths <file>      mọi đường dẫn trong backtick phải tồn tại (gốc repo); ":N" phải ≤ số dòng
+#   git-stale.sh verify-paths <file>      mọi đường dẫn trong backtick (.html: cả <code>…</code>) phải tồn tại
+#                                         (gốc repo); ":N" phải ≤ số dòng
 #   git-stale.sh churn [--since 6.months] [-n 10]   file đổi nhiều nhất: "path — n commits"
 #   git-stale.sh --self-check
 # Chạy trong repo đích. Thoát 0 sạch · 1 có phát hiện (cũ, đổi, chết) · 2 sai tham số / không phải repo.
 set -euo pipefail
 
 die() { echo "git-stale: $*" >&2; exit 2; }
-usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; }
 abspath() { (cd "$(dirname "$1")" && printf '%s/%s\n' "$(pwd -P)" "$(basename "$1")"); }
-sha_of() { sed -n '1,/^---$/{s/^verified_sha:[[:space:]]*//p;}' "$1" | head -n 1 | tr -d "\"' "; }
+sha_of() {
+  case $1 in
+    *.html | *.htm) sed -n 's/.*<meta name="howl:verified_sha" content="\([^"]*\)".*/\1/p' "$1" | head -n 1 ;;
+    *) sed -n '1,/^---$/{s/^verified_sha:[[:space:]]*//p;}' "$1" | head -n 1 | tr -d "\"' " ;;
+  esac
+}
 known() { [ -n "$1" ] && git cat-file -e "$1^{commit}" 2>/dev/null; }
 
-# token trong backtick → "path<TAB>line" (line rỗng nếu không có); bỏ lệnh (có khoảng trắng), glob, URL, placeholder,
-# @scope, route "/…". ponytail: tên có dấu chấm như "a.b.load" vẫn bị coi là file — người đọc tự loại.
+# token trong backtick (.html: cả <code>…</code> một dòng, bỏ escape &amp; &lt; &gt;) → "path<TAB>line" (line rỗng nếu
+# không có); bỏ lệnh (có khoảng trắng), glob, URL, placeholder, @scope, route "/…". ponytail: tên có dấu chấm như "a.b.load" vẫn bị coi là file — người đọc tự loại.
 tokens() {
-  grep -oE '`[^`]+`' "$1" | tr -d '`' \
-    | grep -vE '[[:space:]*<>$]|://|^[@/-]' \
+  { grep -oE '`[^`]+`' "$1" | tr -d '`'
+    case $1 in *.html | *.htm) grep -oE '<code>[^<]+</code>' "$1" | sed -E 's#</?code>##g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g' ;; esac
+  } | grep -vE '[[:space:]*<>$]|://|^[@/-]' \
     | grep -E '/|\.[A-Za-z]{1,5}(:[0-9,-]+)?$' \
     | sed -E 's/^([^:]+)(:([0-9]+)[0-9,-]*)?$/\1	\3/' | sort -u || true
 }
@@ -84,14 +92,19 @@ cmd_churn() {
 self_check() {
   local sha short; SC_DIR=$(mktemp -d); trap 'rm -rf "$SC_DIR"' EXIT
   cd "$SC_DIR"; git init -q; git config user.email x@x; git config user.name x; echo .howl/ >> .git/info/exclude
-  mkdir -p src .howl/dev; printf 'a\nb\nc\n' > src/a.ts; echo x > src/b.ts; git add .; git commit -qm base
+  mkdir -p src .howl/dev; printf 'a\nb\nc\n' > src/a.ts; echo x > src/b.ts; echo q > 'src/q&r.ts'; git add .; git commit -qm base
   sha=$(git rev-parse HEAD); short=$(git rev-parse --short HEAD)
   printf -- '---\nverified_sha: %s\n---\n- `src/a.ts:3` ok\n- `src/b.ts` · `GET /x` · `npm run build --x/y` · `@types/node`\n' "$sha" > .howl/dev/project.md
   eq() { [ "$1" = "$2" ] || { printf 'git-stale self-check FAIL (%s):\n got [%s]\nwant [%s]\n' "$3" "$1" "$2" >&2; exit 1; }; }
   eq "$(cmd_stale .howl/dev/project.md 30)" "FRESH: 0 commits behind · all paths resolve" fresh
+  mkdir -p .howl/dev/flows
+  printf '<html><head>\n<meta name="howl:verified_sha" content="%s">\n</head><body>\n<p><code>src/a.ts:3</code> · <code>src/b.ts</code> · <code>src/q&amp;r.ts</code> · <code>npm run x</code></p>\n<pre><code class="x">src/zz.ts</code></pre>\n</body></html>\n' "$sha" > .howl/dev/flows/f.html
+  eq "$(cmd_stale .howl/dev/flows/f.html 30)" "FRESH: 0 commits behind · all paths resolve" html-fresh
   echo 'new file' > src/c.ts; git rm -q src/b.ts; git add .; git commit -qm two
   eq "$(cmd_changed "$sha" || true)" "$(printf 'D src/b.ts\nA src/c.ts\nchanged: 2 since %s' "$short")" changed-sha
   eq "$(cmd_changed .howl/dev/project.md || true)" "$(printf 'D src/b.ts\nchanged: 1 since %s' "$short")" changed-doc
+  eq "$(cmd_changed .howl/dev/flows/f.html || true)" "$(printf 'D src/b.ts\nchanged: 1 since %s' "$short")" html-changed
+  eq "$(cmd_stale .howl/dev/flows/f.html 0 || true)" "$(printf 'STALE: 1 commits behind (> 0) · 1 dead paths\nUNRESOLVED src/b.ts')" html-stale
   eq "$(cmd_stale .howl/dev/project.md 0 || true)" "$(printf 'STALE: 1 commits behind (> 0) · 1 dead paths\nUNRESOLVED src/b.ts')" stale
   printf -- '- `src/a.ts:9`\n' > m.md
   eq "$(verify_paths m.md || true)" "BADLINE src/a.ts:9 (file has 3 lines)" badline
@@ -99,7 +112,7 @@ self_check() {
   printf -- '---\nverified_sha: deadbeef\n---\n' > m.md
   eq "$(cmd_stale m.md 30 || true)" "STALE: verified_sha 'deadbeef' unknown to git — full learn" unknown
   eq "$(cmd_churn 1.year 1)" "src/b.ts — 2 commits" churn
-  echo "git-stale self-check: ok (fresh, stale by count + dead path, badline, missing, unknown sha, changed sha/doc, churn)"
+  echo "git-stale self-check: ok (fresh, stale by count + dead path, badline, missing, unknown sha, changed sha/doc, churn; .html meta sha + <code> paths)"
 }
 
 [ $# -gt 0 ] || { usage >&2; exit 2; }
