@@ -10,3 +10,5 @@ Chỉ chứa `scripts/`. Skill howls gọi bằng đường dẫn tương đối
 
 ## Mục lục script
 <!-- mỗi script thêm một dòng: `tên` — việc — skill dùng -->
+- `find-skill.sh` — tìm SKILL.md của một skill theo tên qua các gốc skill chuẩn (dự án, claude, codex, agy; `--provider`, `--all`) — pm-evolve (doctor)
+- `splice-marker.mjs` — thay/chèn khối giữa marker `<!-- howl:context -->`, giữ nguyên byte ngoài marker, in diff, `--get` đọc khối — pm-init, pm-case-study (promote)
