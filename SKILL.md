@@ -14,3 +14,7 @@ Chỉ chứa `scripts/`. Skill howls gọi bằng đường dẫn tương đối
 - `c1-gate.mjs --base <sha> [--report <file>]` — cổng C1 nhánh ≥ 90% trên file nguồn đã đổi (lcov, coverage-summary.json, coverage.py json, jacoco.xml; khác ⇒ pending) — dev-implement, dev-review, dev-bugfix
 - `git-stale.sh stale|changed|verify-paths|churn` — độ cũ của project.md / flow doc so với git, kiểm đường dẫn trong backtick, file đổi nhiều — dev-codemap, dev-docs, pm-orchestrate
 - `scaffold.sh copy <template> <dest> [KEY=VALUE…] [--apply] | next-num <dir> <pattern>` — chép template không ghi đè, điền khoá nguyên văn; số kế tiếp 2 chữ số — dev-bugfix, tester (bug-NN)
+- `testcase_id.py` — Testcase_ID theo công thức cột A, đọc tiêu đề cột / kết quả Lần 1-3 / bằng chứng của checklist .xlsx (openpyxl, chỉ đọc) — tester-run, tester-report, tester-evidence, tester-testcase
+- `xlsx_xml.py` — sửa ô / sheet .xlsx qua XML giữ ảnh, `.bak`, chặn file đang mở (stdlib) — tester-run (`ghi_ket_qua.py`), tester-testcase (`ghi_note.py`)
+- `batch_table.py` — đọc bảng bug batch / fix batch `.howl/` (parse_table, collect, frontmatter, batch_checklists) — tester-run, tester-report, pm-bug-sync
+- `tester_config.py` — đọc / kiểm `.howls-tester.json` (`show`, `get`, `check --need web|api`) — tester-run, tester-testcase, tester-evidence
