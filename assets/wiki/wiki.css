@@ -1,0 +1,103 @@
+/* wiki.css — khung wiki howls (thanh bên, breadcrumb, mục lục, tìm kiếm, xuất, bản in); màu lấy từ biến của doc-shell.html */
+.wk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:where(.wk, .wk-print) :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+body.wk { padding-left: 17rem; }
+.wk-side { position: fixed; inset: 0 auto 0 0; width: 17rem; display: flex; flex-direction: column; background: var(--soft); border-right: 1px solid var(--line); z-index: 20; font-size: .92rem; }
+.wk-home { padding: 1.1rem 1rem .6rem; font-weight: 700; font-size: 1.02rem; color: var(--fg); text-decoration: none; }
+.wk-search { position: relative; padding: 0 1rem .8rem; }
+.wk-search input { width: 100%; font: inherit; padding: .45rem .65rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.wk-res { position: absolute; left: 1rem; top: calc(100% - .3rem); width: min(34rem, calc(100vw - 2rem)); max-height: 70vh; overflow: auto; margin: 0; padding: .3rem; list-style: none;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 28px rgb(0 0 0 / .18); z-index: 30; }
+.wk-res a { display: block; padding: .5rem .65rem; border-radius: 6px; color: var(--fg); text-decoration: none; line-height: 1.45; }
+.wk-res [aria-selected=true] a, .wk-res a:hover { background: var(--soft); box-shadow: inset 3px 0 0 var(--link); }
+.wk-res strong { color: var(--link); } .wk-res small { margin-left: .5rem; color: var(--muted); }
+.wk-res span { display: block; color: var(--muted); font-size: .88em; }
+.wk-res mark { background: var(--warn-bg); color: var(--fg); border-radius: 2px; }
+.wk-none { padding: .5rem .65rem; color: var(--muted); }
+.wk-nav { flex: 1; overflow: auto; padding: 0 .5rem 2rem; }
+.wk-nav ul { list-style: none; margin: 0; padding: 0; } .wk-nav ul ul { padding-left: .85rem; }
+.wk-nav a { display: flex; align-items: center; gap: .4rem; flex: 1; min-width: 0; padding: .28rem .5rem; border-radius: 6px; color: var(--fg); text-decoration: none; line-height: 1.35; }
+.wk-nav a:hover { background: var(--bg); }
+.wk-nav a[aria-current=page] { background: var(--note-bg); color: var(--link); font-weight: 600; }
+.wk-nav > ul > li > .wk-row a { font-weight: 600; }
+.wk-row { display: flex; align-items: center; } .wk-leaf > a { margin-left: 1.5rem; }
+.wk-tog { width: 1.5rem; height: 1.5rem; flex: none; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--muted); cursor: pointer; }
+.wk-tog::before { content: "▸"; display: inline-block; transition: transform .15s; } .wk-tog[aria-expanded=true]::before { transform: rotate(90deg); }
+.wk-dot { width: .5rem; height: .5rem; margin-left: auto; flex: none; border-radius: 50%; }
+.wk-dot.empty { border: 1.5px solid var(--muted); } .wk-dot.draft { background: var(--warn); }
+.wk-bar { display: flex; align-items: center; gap: .75rem; margin: 0 0 1.5rem; font-size: .9rem; }
+.wk-crumbs { flex: 1; min-width: 0; }
+.wk-crumbs ol { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.wk-crumbs li + li::before { content: "›"; margin-right: .3rem; color: var(--muted); }
+.wk-crumbs a { color: var(--muted); } .wk-crumbs [aria-current] { color: var(--fg); }
+.wk-burger, .wk-exp summary { font: inherit; padding: .3rem .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: var(--fg); cursor: pointer; }
+.wk-burger { display: none; }
+.wk-exp { position: relative; } .wk-exp summary { list-style: none; } .wk-exp summary::-webkit-details-marker { display: none; }
+.wk-exp summary::after { content: " ▾"; color: var(--muted); }
+.wk-pop { position: absolute; right: 0; top: calc(100% + .35rem); z-index: 10; min-width: 16rem; padding: .35rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 28px rgb(0 0 0 / .18); }
+.wk-pop [role=group] + [role=group] { margin-top: .3rem; padding-top: .3rem; border-top: 1px solid var(--line); }
+.wk-h { padding: .2rem .55rem; font-size: .75rem; font-weight: 700; letter-spacing: .05em; color: var(--muted); }
+.wk-pop button { display: block; width: 100%; padding: .4rem .55rem; border: 0; border-radius: 6px; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.wk-pop button:hover { background: var(--soft); }
+.wk-banner { margin-bottom: 1.5rem; }
+/* thẻ các phần trên index.html do build sinh */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .75rem; margin: 0 0 1.5rem; }
+.card { display: block; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; color: var(--fg); text-decoration: none; }
+.card:hover { border-color: var(--link); background: var(--soft); }
+.card strong { display: block; color: var(--link); } .card span { color: var(--muted); font-size: .88rem; }
+.card small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: .2rem 0 .3rem; color: var(--fg); font-size: .85rem; line-height: 1.45; }
+.wk-pager { display: flex; gap: 1rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.wk-pager a { flex: 0 1 48%; padding: .6rem .85rem; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
+.wk-pager a:hover { background: var(--soft); } .wk-pager .next { margin-left: auto; text-align: right; }
+.wk-pager small { display: block; color: var(--muted); }
+body.wk main :is(th, td) { min-width: 5rem; }
+/* bảng và sơ đồ rộng cuộn trong khung của chính nó; đường dẫn dài trong <code> được xuống dòng */
+:not(pre) > code { overflow-wrap: break-word; }
+/* sơ đồ: thu nhỏ vừa khung, không phóng quá cỡ thật; bản cỡ thật mở bằng nút Phóng to */
+pre.mermaid svg { max-width: 100% !important; height: auto; }
+.wk-zoom-btn { display: block; margin: .4rem 0 0 auto; font: inherit; font-size: .85rem; padding: .2rem .65rem; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: var(--fg); cursor: pointer; }
+.wk-zoom-btn[hidden] { display: none; }
+.wk-zoom { max-width: 96vw; max-height: 92vh; overflow: auto; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
+.wk-zoom::backdrop { background: rgb(0 0 0 / .55); }
+.wk-zoom form { position: sticky; top: 0; left: 0; display: flex; justify-content: flex-end; padding: .5rem; background: var(--bg); }
+.wk-close { font: inherit; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); color: var(--fg); cursor: pointer; }
+.wk-zoom-body { padding: 0 1rem 1rem; } .wk-zoom-body svg { display: block; max-width: none !important; height: auto; }
+pre.mermaid.wk-failed { background: var(--soft); border: 1px solid var(--line); text-align: left; }
+.mermaid-error { margin: 0 0 .75rem; padding: .7rem 1rem; border-left: 4px solid var(--fail); border-radius: 6px; background: var(--warn-bg); text-align: left; }
+.mermaid-error code { display: block; margin-top: .3rem; white-space: pre-wrap; background: none; padding: 0; }
+@media (min-width: 1280px) {
+  body.wk { padding-right: 15rem; } body.wk main { max-width: 60rem; }
+  body.wk #toc { position: fixed; top: 1.5rem; right: 1rem; width: 13.5rem; max-height: calc(100vh - 3rem); overflow: auto; margin: 0; padding: .25rem 0 .25rem 1rem;
+    background: none; border: 0; border-left: 1px solid var(--line); border-radius: 0; font-size: .87rem; }
+  body.wk #toc ul { padding-left: 0; list-style: none; } body.wk #toc li { margin: .3rem 0; }
+  body.wk #toc a { color: var(--muted); text-decoration: none; } body.wk #toc a:hover { color: var(--link); }
+}
+@media (max-width: 899px) {
+  body.wk { padding-left: 0; }
+  .wk-side { width: min(20rem, 86vw); transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility .2s; }
+  .wk-open .wk-side { transform: none; visibility: visible; transition: transform .2s; } /* hiện ngay để focus được ô tìm kiếm */
+  .wk-open .wk-shade { position: fixed; inset: 0; z-index: 15; background: rgb(0 0 0 / .4); }
+  .wk-burger { display: inline-block; }
+  body.wk main :is(th, td) { min-width: 8rem; }
+  .wk-bar { flex-wrap: wrap; } .wk-crumbs { order: 3; flex-basis: 100%; } .wk-exp { margin-left: auto; }
+}
+/* bản in: nền sáng, không khung wiki, mỗi trang wiki sang tờ mới */
+html.wk-print { color-scheme: light; --fg: #1f2328; --muted: #59636e; --bg: #fff; --soft: #f6f8fa; --line: #d1d9e0; --link: #0969da; --ok: #1a7f37; --warn: #9a6700; --fail: #cf222e; --note-bg: #ddf4ff; --warn-bg: #fff8c5; }
+.wk-print #toc { display: none; }
+html.wk-print body { font-size: 11pt; }
+@media screen { html.wk-print main { max-width: calc(180mm + 2.5rem); } } /* xem trước bằng bề rộng vùng in A4 để đo bảng như khi in */
+html.wk-print table { display: table; } table.wk-fit { table-layout: fixed; width: 100%; } table.wk-fit :is(th, td) { min-width: 0; overflow-wrap: anywhere; }
+.wk-cover { padding-bottom: .5rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+.wk-sheet { break-before: page; }
+@page { size: A4; margin: 16mm 15mm; }
+@media print {
+  html { color-scheme: light; --fg: #1f2328; --muted: #59636e; --bg: #fff; --soft: #f6f8fa; --line: #d1d9e0; --link: #0969da; --ok: #1a7f37; --warn: #9a6700; --fail: #cf222e; --note-bg: #ddf4ff; --warn-bg: #fff8c5; }
+  body { font-size: 11pt; } body.wk { padding: 0; } main { max-width: none; padding: 0; }
+  .wk-side, .wk-shade, .wk-bar, .wk-banner, .wk-pager, #toc, .wk-zoom-btn, .wk-zoom { display: none !important; }
+  figure, pre, tr, img, .note, .warn, .mermaid-error { break-inside: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  table { display: table; font-size: .88em; } thead { display: table-header-group; }
+  pre { white-space: pre-wrap; overflow: visible; } pre.mermaid svg { max-width: 100% !important; } figure :is(svg, img), pre.mermaid svg { max-height: 150mm; } figure img { object-fit: contain; } /* sơ đồ cao hơn một trang giấy thì thu lại, không cắt đôi */
+  th, td { min-width: 3rem; padding: .3rem .45rem; } pre { overflow-wrap: anywhere; }
+  a { color: inherit; }
+}

@@ -7,8 +7,9 @@
 //                                                       compare links updated when the file has them
 //   changelog.mjs --self-check
 // Options: --file <path> (default ./CHANGELOG.md).
-// Types: feature|feat|added -> Added · change|changed|refactor|perf -> Changed · deprecate -> Deprecated ·
-//        remove|removed -> Removed · fix|bugfix|fixed -> Fixed · security -> Security (section names work too).
+// Types: feature|feat|added -> Added · change|changed|perf -> Changed · deprecate -> Deprecated ·
+//        remove|removed -> Removed · fix|bugfix|fixed -> Fixed · security -> Security ·
+//        internal|chore|refactor|test|ci|build|docs -> Internal (section names work too).
 // Writing a file that is not tracked-and-clean in git keeps a <file>.bak first (git is the backup otherwise).
 // Exit 0 ok · 1 nothing to read / cut, version already there · 2 bad call. Last line: "changelog: …".
 import fs from 'node:fs';
@@ -17,14 +18,15 @@ import os from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const ORDER = ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security'];
+const ORDER = ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security', 'Internal'];
 const TYPES = {
   feature: 'Added', feat: 'Added', added: 'Added', add: 'Added',
-  change: 'Changed', changed: 'Changed', refactor: 'Changed', perf: 'Changed',
+  change: 'Changed', changed: 'Changed', perf: 'Changed',
   deprecate: 'Deprecated', deprecated: 'Deprecated',
   remove: 'Removed', removed: 'Removed',
   fix: 'Fixed', bugfix: 'Fixed', fixed: 'Fixed', bug: 'Fixed',
   security: 'Security', sec: 'Security',
+  internal: 'Internal', chore: 'Internal', refactor: 'Internal', test: 'Internal', ci: 'Internal', build: 'Internal', docs: 'Internal',
 };
 const HEADER = '# Changelog\n\nFormat: [Keep a Changelog](https://keepachangelog.com), [Semantic Versioning](https://semver.org).\n';
 const UNREL = /^##\s+\[?unreleased\]?\s*$/i;
@@ -239,11 +241,13 @@ function selfCheck() {
     // only version links (no [Unreleased] link), GitLab style, no v prefix
     fs.writeFileSync(f, '# C\n\n## [Unreleased]\n- loose bullet\n\n## [0.1.0] - 2026-01-01\n- a\n\n[0.1.0]: https://g/o/r/-/compare/0.0.1...0.1.0\n');
     ok(JSON.parse(run('read-unreleased', '--json').stdout).other.length === 1, 'bullet outside a section counts');
+    ok(run('add', '--type', 'chore', '--bullet', 'ci tweak').status === 0 && run('add', '--type', 'perf', '--bullet', 'faster').status === 0, 'add chore + perf');
+    ok(/### Changed\n\n- faster\n\n### Internal\n\n- ci tweak/.test(read()), 'chore -> Internal (last), perf stays Changed: ' + read());
     ok(run('cut', '0.2.0', '--date', '2026-03-04').status === 0, 'cut 0.2.0');
     ok(read().includes('[0.2.0]: https://g/o/r/-/compare/0.1.0...0.2.0\n[0.1.0]'), 'version link added: ' + read());
     ok(run('cut', 'x.y').status === 2, 'bad version -> 2');
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
-  console.log('self-check: ok (init, add order/append, read json, cut + empty/duplicate, missing [Unreleased], compare links GitHub/GitLab)');
+  console.log('self-check: ok (init, add order/append, read json, cut + empty/duplicate, missing [Unreleased], compare links GitHub/GitLab, Internal section)');
   return 0;
 }
 

@@ -46,8 +46,7 @@ export function wrap(body, { lang = 'vi' } = {}) {
   const title = h1 ? h1[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() : '';
   const vals = { LANG: esc(lang), TITLE: title, BODY: rest };
   return readFileSync(SHELL, 'utf8')
-    .replace('{{META}}\n', () => (meta.length ? meta.join('\n') + '\n' : ''))
-    .replace(/\{\{(LANG|TITLE|BODY)\}\}/g, (_, k) => vals[k]);
+    .replace(/\{\{META\}\}\n|\{\{(LANG|TITLE|BODY)\}\}/g, (_, k) => (k ? vals[k] : meta.map((l) => l + '\n').join(''))); // một lượt: giá trị chèn vào không bị thay tiếp
 }
 
 // fmRange(text) → [start, end] of the frontmatter lines (between the two "---"), or null
@@ -124,6 +123,8 @@ function selfCheck() {
     eq(html.split('<main>')[1].includes('howl:'), false, 'meta left the body');
     eq(html.includes('<p>$& $1&amp;&lt;b&gt; {{LEFT}}</p>'), true, 'literal fill, value escaped');
     eq(/\{\{(BODY|META|TITLE|LANG)\}\}/.test(html), false, 'shell filled');
+    const mt = '<meta name="howl:title" content="{{BODY}} {{TITLE}} {{META}}">', wr = wrap(mt + '\n<h1>T {{BODY}}</h1>');
+    eq(wr.includes(mt) && wr.split('<h1>').length === 2 && wr.includes('<title>T {{BODY}}</title>'), true, 'placeholders inside values stay text');
     r = run(['new', 'b.html', 'out/d/x.html', '--apply']);
     eq(r.status, 1, 'no-overwrite exit'); eq(last(r), 'html-doc: out/d/x.html exists — not overwritten', 'no-overwrite msg');
     eq(read('out/d/x.html'), html, 'untouched');

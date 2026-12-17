@@ -10,6 +10,7 @@ Use HTML for documents a person reads end to end, often a non-technical one:
 - Dev: flow docs (`.howl/dev/flows/`), review reports (`.howl/dev/reviews/`).
 - Tester: test reports (`Report_*`). DevOps: release notes (`.howl/devops/releases/`).
 - PM: the run report (`.howl/pm/reports/<slug>.html`, one file per run).
+- Wiki: the project wiki pages (`.howl/wiki/<section>/<page>.html`, written by `dev-docs`, engine `scripts/wiki.mjs`).
 
 Everything else stays Markdown, because agents and scripts read it line by line: `.howl/dev/project.md`,
 `.howl/ba/DESIGN.md`, append logs (`pipeline.md`, `deploys/`, `incidents/`), plans, ledgers, briefs, worker reports,
@@ -32,6 +33,8 @@ A body template holds only the body: leading `<meta name="howl:…">` lines, the
 - `<h2>` sections (`<h3>` inside when needed); the table of contents is built from them.
 - Tables for lists of facts (requirements, findings, test results, changes). Badges `<span class="badge ok|warn|fail">`
   for status; callouts `<div class="note">` / `<div class="warn">`.
+- Text budget: about 120 words per section at most before a figure or a table; longer prose becomes a list or a
+  table.
 - Paths and identifiers in `<code>…</code>` (`git-stale.sh verify-paths` checks them in flow docs).
 
 ## Figures
@@ -42,13 +45,27 @@ it shows and what to notice. No figure without a caption.
 Diagrams are Mermaid, written as `<pre class="mermaid">…</pre>` (escape `<` `>` `&` inside). Offline, the source
 still shows. Keep each diagram to about 15 nodes; split a bigger one.
 
-| Content | Diagram |
+| Question the figure answers | Diagram |
 |---|---|
-| User / business flow, task DAG | `flowchart` |
-| Lifecycle of an entity (status, order, ticket) | `stateDiagram-v2` |
-| Request path across components / API call | `sequenceDiagram` |
-| Data model | `erDiagram` |
-| Result counts (Pass / Fail / N/A) | `pie` |
+| What steps does the user or the business go through? Task DAG | `flowchart` |
+| Who can do what? (use cases: actors outside a system box, stadium-shaped use cases inside) | `flowchart` |
+| What does the system talk to? (C4 context: one system box, people, external systems) | `flowchart` |
+| Which deployable parts exist and how do they talk? (C4 container: technology in each box) | `flowchart` |
+| What runs on which host, on which port? (deployment: one subgraph per host) | `flowchart` |
+| Where does an entity stand? (status, order, ticket) | `stateDiagram-v2` |
+| What happens on one request across components? | `sequenceDiagram` |
+| How is the data shaped? | `erDiagram` |
+| What is planned, in which order? | `gantt` (firm dates) · `timeline` (milestones) |
+| How does the system behave under load? | `xychart-beta` (bar and line of a metric against load) |
+| How do results split? (Pass / Fail / N/A) | `pie` |
+
+Diagram rules:
+
+- Pick the diagram by the question it answers (table above), one question per figure.
+- Main path first: the path most readers follow is drawn first, top to bottom or left to right; branches after.
+- A verb or protocol on every arrow ("gọi REST", "đọc, ghi SQL"); a bare arrow means nothing.
+- Only elements with evidence: a box, arrow or table the reader can find in code, config or a cited document.
+- Look at the rendered page before calling it done: no Mermaid error, labels readable, main path obvious.
 
 ## Screenshots
 
@@ -67,5 +84,7 @@ update the frontmatter of a legacy `.md` file.
 ## Language and legacy files
 
 - The document language follows the project's `DOC_LANG` (pass it as `--lang`).
+- `DOC_LANG=vi`: before a document is shown or stamped, run its prose through the `viet-humanize`,
+  `grammar-checker-vi` and `style-guide-vi` skills when they are installed (code, paths and identifiers untouched).
 - Legacy `.md` documents from an older run are read as they are. Never convert them mid-run; new documents of
   a new run are HTML.
